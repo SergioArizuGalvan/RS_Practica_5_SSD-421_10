@@ -1,6 +1,7 @@
 import argparse
 import json
-from datetime import datetime
+import os
+from datetime import date, datetime
 from pathlib import Path
 
 try:
@@ -89,6 +90,29 @@ def completar_tasca(id_tasca):
     return tasca
 
 
+def data_actual():
+    valor = os.environ.get("TASKS_APP_AVUI")
+    if valor:
+        return datetime.strptime(valor, "%Y-%m-%d").date()
+    return date.today()
+
+
+def formatar_tasca(tasca, avui):
+    linia = str(tasca)
+    if tasca.data_limit is not None:
+        linia += f" (data límit: {tasca.data_limit})"
+        if tasca.estat == Task.ESTAT_PENDENT:
+            data_limit = datetime.strptime(
+                tasca.data_limit, "%Y-%m-%d"
+            ).date()
+            dies = (data_limit - avui).days
+            if dies < 0:
+                linia += " [CADUCADA]"
+            elif dies < 7:
+                linia += " [URGENT]"
+    return linia
+
+
 def llistar_tasques():
     return [Task.from_dict(dades) for dades in carregar_tasques()]
 
@@ -157,8 +181,9 @@ def main():
         if not tasques:
             print("Registre de tasques buit.")
         else:
+            avui = data_actual()
             for tasca in tasques:
-                print(tasca)
+                print(formatar_tasca(tasca, avui))
 
 
 if __name__ == "__main__":
