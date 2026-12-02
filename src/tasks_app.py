@@ -77,6 +77,18 @@ def editar_tasca(id_tasca, titol=None, assignatura=None, data_limit=None):
     return tasca
 
 
+def completar_tasca(id_tasca):
+    tasques = [Task.from_dict(dades) for dades in carregar_tasques()]
+    tasca = next((t for t in tasques if t.id == id_tasca), None)
+    if tasca is None:
+        raise ValueError(
+            f"No s'ha trobat cap tasca amb ID {id_tasca}."
+        )
+    tasca.estat = "completada"
+    desar_tasques([t.to_dict() for t in tasques])
+    return tasca
+
+
 def llistar_tasques():
     return [Task.from_dict(dades) for dades in carregar_tasques()]
 
@@ -106,6 +118,13 @@ def main():
         "--due", default=None, help="Nova data límit (YYYY-MM-DD)"
     )
 
+    completar = subordres.add_parser(
+        "complete", help="Marca una tasca com a completada"
+    )
+    completar.add_argument(
+        "--id", type=int, required=True, help="ID de la tasca"
+    )
+
     subordres.add_parser("list", help="Mostra totes les tasques registrades")
 
     args = parser.parse_args()
@@ -126,6 +145,13 @@ def main():
             print(f"Error: {error}")
         else:
             print(f"Tasca [ID: {tasca.id}] actualitzada amb èxit")
+    elif args.ordre == "complete":
+        try:
+            tasca = completar_tasca(args.id)
+        except ValueError as error:
+            print(f"Error: {error}")
+        else:
+            print(f"Tasca [ID: {tasca.id}] marcada com a completada")
     else:
         tasques = llistar_tasques()
         if not tasques:
