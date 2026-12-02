@@ -55,6 +55,28 @@ def afegir_tasca(titol, assignatura, data_limit=None):
     return tasca
 
 
+def editar_tasca(id_tasca, titol=None, assignatura=None, data_limit=None):
+    tasques = [Task.from_dict(dades) for dades in carregar_tasques()]
+    tasca = next((t for t in tasques if t.id == id_tasca), None)
+    if tasca is None:
+        raise ValueError(
+            f"No s'ha trobat cap tasca amb ID {id_tasca}."
+        )
+    if titol is not None:
+        if not titol:
+            raise ValueError("El títol és obligatori.")
+        tasca.titol = titol
+    if assignatura is not None:
+        if not assignatura:
+            raise ValueError("L'assignatura és obligatòria.")
+        tasca.assignatura = assignatura
+    if data_limit is not None:
+        validar_data_limit(data_limit)
+        tasca.data_limit = data_limit
+    desar_tasques([t.to_dict() for t in tasques])
+    return tasca
+
+
 def llistar_tasques():
     return [Task.from_dict(dades) for dades in carregar_tasques()]
 
@@ -74,6 +96,16 @@ def main():
         "--due", help="Data límit de la tasca (YYYY-MM-DD)", default=None
     )
 
+    editar = subordres.add_parser("edit", help="Modifica una tasca existent")
+    editar.add_argument("--id", type=int, required=True, help="ID de la tasca")
+    editar.add_argument("--title", default=None, help="Nou títol de la tasca")
+    editar.add_argument(
+        "--subject", default=None, help="Nova assignatura de la tasca"
+    )
+    editar.add_argument(
+        "--due", default=None, help="Nova data límit (YYYY-MM-DD)"
+    )
+
     subordres.add_parser("list", help="Mostra totes les tasques registrades")
 
     args = parser.parse_args()
@@ -85,6 +117,15 @@ def main():
             print(f"Error: {error}")
         else:
             print(f"Tasca [ID: {tasca.id}] creada amb èxit")
+    elif args.ordre == "edit":
+        try:
+            tasca = editar_tasca(
+                args.id, args.title, args.subject, args.due
+            )
+        except ValueError as error:
+            print(f"Error: {error}")
+        else:
+            print(f"Tasca [ID: {tasca.id}] actualitzada amb èxit")
     else:
         tasques = llistar_tasques()
         if not tasques:

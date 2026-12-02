@@ -32,7 +32,7 @@ Objectiu: Ampliar el model de dades amb `data_limit`, permetre editar i completa
 \### Tasques d'Execució:
 \- \[x] Tasca 2.1: Actualitzar el model `Tasca` a `src/models.py` per suportar l'atribut opcional `data_limit` (`str | None`, per defecte `None`) mantenint compatibilitat amb registres JSON antics sense aquest camp. (Requisit RF-05)
 \- \[x] Tasca 2.2: Actualitzar el comandament `add` a `src/tasks_app.py` per acceptar `--due YYYY-MM-DD` i validar el format de data amb `datetime.strptime`. (Requisits RF-05 i RF-06)
-\- \[ ] Tasca 2.3: Implementar el comandament `edit --id <ID>` a `src/tasks_app.py` per actualitzar selectivament `--title`, `--subject` i `--due` amb validació d'ID i format de data. (Requisits RF-06, RF-07 i RF-08)
+\- \[x] Tasca 2.3: Implementar el comandament `edit --id <ID>` a `src/tasks_app.py` per actualitzar selectivament `--title`, `--subject` i `--due` amb validació d'ID i format de data. (Requisits RF-06, RF-07 i RF-08)
 \- \[ ] Tasca 2.4: Implementar el comandament `complete --id <ID>` a `src/tasks_app.py` per canviar l'estat de la tasca a `completada` amb validació d'ID. (Requisits RF-08 i RF-09)
 \- \[ ] Tasca 2.5: Actualitzar el comandament `list` a `src/tasks_app.py` per mostrar la data límit (si existeix) i afegir les etiquetes `[CADUCADA]` i `[URGENT]` a les tasques pendents segons la data actual. (Requisits RF-04 (Ampliat), RF-10 i RF-11)
 \- \[ ] Tasca 2.6: Afegir els tests d'integració per als escenaris GS-08 a GS-14 a `test/test_tasks_app.py` (incloent-hi control de la data actual per provar `[CADUCADA]` i `[URGENT]`) i validar tota la bateria amb `python3 -m pytest test`. (Requisits RF-04 (Ampliat) a RF-11)
