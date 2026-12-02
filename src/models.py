@@ -4,19 +4,30 @@ import json
 class Task:
     ESTAT_PENDENT = "pendent"
 
-    def __init__(self, id, titol, assignatura, estat=ESTAT_PENDENT):
+    def __init__(
+        self,
+        id,
+        titol,
+        assignatura,
+        estat=ESTAT_PENDENT,
+        data_limit: str | None = None,
+    ):
         self.id = id
         self.titol = titol
         self.assignatura = assignatura
         self.estat = estat
+        self.data_limit: str | None = data_limit
 
     def to_dict(self):
-        return {
+        dades = {
             "id": self.id,
             "titol": self.titol,
             "assignatura": self.assignatura,
             "estat": self.estat,
         }
+        if self.data_limit is not None:
+            dades["data_limit"] = self.data_limit
+        return dades
 
     @classmethod
     def from_dict(cls, dades):
@@ -25,6 +36,7 @@ class Task:
             dades.get("titol", dades.get("title")),
             dades.get("assignatura", dades.get("subject")),
             dades.get("estat", dades.get("status", cls.ESTAT_PENDENT)),
+            dades.get("data_limit"),
         )
 
     def to_json(self):
