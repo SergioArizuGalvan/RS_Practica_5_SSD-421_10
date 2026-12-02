@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "id": 1,
+    "titol": "Pràctica 5 SDD",
+    "assignatura": "RS",
+    "estat": "completada",
+    "data_limit": "2026-12-01"
+  },
+  {
+    "id": 2,
+    "titol": "Examen parcial SO",
+    "assignatura": "SO",
+    "estat": "pendent",
+    "data_limit": "2026-12-05"
+  },
+  {
+    "id": 3,
+    "titol": "Projecte final",
+    "assignatura": "BD",
+    "estat": "pendent",
+    "data_limit": "2026-12-20"
+  },
+  {
+    "id": 4,
+    "titol": "Entrega 4 RS",
+    "assignatura": "RS",
+    "estat": "pendent",
+    "data_limit": "2026-11-25"
+  },
+  {
+    "id": 5,
+    "titol": "Repàs temari",
+    "assignatura": "SO",
+    "estat": "pendent"
+  }
+]
