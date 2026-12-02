@@ -97,20 +97,57 @@ def data_actual():
     return date.today()
 
 
+def es_pendent(tasca):
+    return tasca.estat == Task.ESTAT_PENDENT
+
+
+def es_caducada(tasca, avui):
+    if not es_pendent(tasca) or tasca.data_limit is None:
+        return False
+    data_limit = datetime.strptime(tasca.data_limit, "%Y-%m-%d").date()
+    return data_limit < avui
+
+
+def es_urgent(tasca, avui):
+    if not es_pendent(tasca) or tasca.data_limit is None:
+        return False
+    data_limit = datetime.strptime(tasca.data_limit, "%Y-%m-%d").date()
+    return 0 <= (data_limit - avui).days < 7
+
+
 def formatar_tasca(tasca, avui):
     linia = str(tasca)
     if tasca.data_limit is not None:
         linia += f" (data límit: {tasca.data_limit})"
-        if tasca.estat == Task.ESTAT_PENDENT:
-            data_limit = datetime.strptime(
-                tasca.data_limit, "%Y-%m-%d"
-            ).date()
-            dies = (data_limit - avui).days
-            if dies < 0:
-                linia += " [CADUCADA]"
-            elif dies < 7:
-                linia += " [URGENT]"
+        if es_caducada(tasca, avui):
+            linia += " [CADUCADA]"
+        elif es_urgent(tasca, avui):
+            linia += " [URGENT]"
     return linia
+
+
+def calcular_resum(tasques, avui):
+    return {
+        "total": len(tasques),
+        "pendents": sum(1 for tasca in tasques if es_pendent(tasca)),
+        "completades": sum(
+            1 for tasca in tasques if tasca.estat == "completada"
+        ),
+        "caducades": sum(
+            1 for tasca in tasques if es_caducada(tasca, avui)
+        ),
+        "urgents": sum(1 for tasca in tasques if es_urgent(tasca, avui)),
+    }
+
+
+def mostrar_resum(tasques, avui):
+    resum = calcular_resum(tasques, avui)
+    print("Resum de tasques:")
+    print(f"- Total: {resum['total']}")
+    print(f"- Pendents: {resum['pendents']}")
+    print(f"- Completades: {resum['completades']}")
+    print(f"- Caducades: {resum['caducades']}")
+    print(f"- Urgents: {resum['urgents']}")
 
 
 def llistar_tasques():
@@ -149,7 +186,14 @@ def main():
         "--id", type=int, required=True, help="ID de la tasca"
     )
 
-    subordres.add_parser("list", help="Mostra totes les tasques registrades")
+    llistar = subordres.add_parser(
+        "list", help="Mostra totes les tasques registrades"
+    )
+    llistar.add_argument(
+        "--summary",
+        action="store_true",
+        help="Mostra el resum estadístic de les tasques",
+    )
 
     args = parser.parse_args()
 
@@ -178,10 +222,12 @@ def main():
             print(f"Tasca [ID: {tasca.id}] marcada com a completada")
     else:
         tasques = llistar_tasques()
-        if not tasques:
+        avui = data_actual()
+        if args.summary:
+            mostrar_resum(tasques, avui)
+        elif not tasques:
             print("Registre de tasques buit.")
         else:
-            avui = data_actual()
             for tasca in tasques:
                 print(formatar_tasca(tasca, avui))
 
