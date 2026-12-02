@@ -194,6 +194,11 @@ def main():
         action="store_true",
         help="Mostra el resum estadístic de les tasques",
     )
+    llistar.add_argument(
+        "--subject",
+        default=None,
+        help="Filtra les tasques per assignatura",
+    )
 
     args = parser.parse_args()
 
@@ -223,10 +228,21 @@ def main():
     else:
         tasques = llistar_tasques()
         avui = data_actual()
+        if args.subject:
+            tasques = [
+                tasca
+                for tasca in tasques
+                if tasca.assignatura.lower() == args.subject.lower()
+            ]
         if args.summary:
             mostrar_resum(tasques, avui)
         elif not tasques:
-            print("Registre de tasques buit.")
+            if args.subject:
+                print(
+                    "No s'han trobat tasques amb els criteris indicats."
+                )
+            else:
+                print("Registre de tasques buit.")
         else:
             for tasca in tasques:
                 print(formatar_tasca(tasca, avui))

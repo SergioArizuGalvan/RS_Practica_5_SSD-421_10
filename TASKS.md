@@ -44,6 +44,6 @@ Objectiu: Ampliar el comandament `list` amb modes de resum estadístic (`--summa
 
 ### Tasques d'Execució:
 \- \[x] Tasca 3.1: Implementar la funció de càlcul d'estadístiques i l'opció `list --summary` a `src/tasks_app.py` per mostrar el recompte total, pendents, completades, caducades i urgents (incloent-hi registre buit). (Requisits RF-04 (Ampliat v3) i RF-12)
-\- \[ ] Tasca 3.2: Afegir l'opció `list --subject <assignatura>` a `src/tasks_app.py` per filtrar tasques per assignatura (sense distingir majúscules ni minúscules). (Requisits RF-04 (Ampliat v3) i RF-13)
+\- \[x] Tasca 3.2: Afegir l'opció `list --subject <assignatura>` a `src/tasks_app.py` per filtrar tasques per assignatura (sense distingir majúscules ni minúscules). (Requisits RF-04 (Ampliat v3) i RF-13)
 \- \[ ] Tasca 3.3: Afegir l'opció `list --keyword <paraula>` a `src/tasks_app.py` per filtrar tasques per paraula clau al títol (sense distingir majúscules ni minúscules), permetent combinar-la amb `--subject` i mostrant `No s'han trobat tasques amb els criteris indicats.` si no hi ha coincidències. (Requisits RF-04 (Ampliat v3), RF-14 i RF-15)
 \- \[ ] Tasca 3.4: Afegir els tests d'integració per als escenaris GS-15 a GS-20 a `test/test_tasks_app.py` i validar tota la bateria de proves amb `python3 -m pytest test`. (Requisits RF-04 (Ampliat v3) i RF-12 a RF-15)
