@@ -283,3 +283,198 @@ def test_llistat_amb_avisos(tmp_path):
         "[4] Tasca feta (RS) - estat: completada "
         "(data límit: 2026-12-01)"
     )
+
+
+def test_resum_estadistic(tmp_path):
+    escriure_tasques(
+        tmp_path,
+        [
+            {
+                "id": 1,
+                "titol": "Entrega antiga",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": "2026-12-05",
+            },
+            {
+                "id": 2,
+                "titol": "Examen proper",
+                "assignatura": "SO",
+                "estat": "pendent",
+                "data_limit": "2026-12-14",
+            },
+            {
+                "id": 3,
+                "titol": "Projecte final",
+                "assignatura": "BD",
+                "estat": "pendent",
+                "data_limit": "2026-12-25",
+            },
+            {
+                "id": 4,
+                "titol": "Tasca feta",
+                "assignatura": "RS",
+                "estat": "completada",
+                "data_limit": "2026-12-01",
+            },
+        ],
+    )
+    sortida = executar(
+        tmp_path,
+        "list",
+        "--summary",
+        entorn={"TASKS_APP_AVUI": "2026-12-10"},
+    )
+    assert sortida == (
+        "Resum de tasques:\n"
+        "- Total: 4\n"
+        "- Pendents: 3\n"
+        "- Completades: 1\n"
+        "- Caducades: 1\n"
+        "- Urgents: 1"
+    )
+
+
+def test_resum_buit(tmp_path):
+    sortida = executar(tmp_path, "list", "--summary")
+    assert sortida == (
+        "Resum de tasques:\n"
+        "- Total: 0\n"
+        "- Pendents: 0\n"
+        "- Completades: 0\n"
+        "- Caducades: 0\n"
+        "- Urgents: 0"
+    )
+
+
+def test_filtrar_per_assignatura(tmp_path):
+    escriure_tasques(
+        tmp_path,
+        [
+            {
+                "id": 1,
+                "titol": "Entrega antiga",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": "2026-12-05",
+            },
+            {
+                "id": 2,
+                "titol": "Examen proper",
+                "assignatura": "SO",
+                "estat": "pendent",
+                "data_limit": "2026-12-14",
+            },
+            {
+                "id": 4,
+                "titol": "Tasca feta",
+                "assignatura": "RS",
+                "estat": "completada",
+                "data_limit": "2026-12-01",
+            },
+        ],
+    )
+    sortida = executar(
+        tmp_path,
+        "list",
+        "--subject",
+        "rs",
+        entorn={"TASKS_APP_AVUI": "2026-12-10"},
+    )
+    assert sortida == (
+        "[1] Entrega antiga (RS) - estat: pendent "
+        "(data límit: 2026-12-05) [CADUCADA]\n"
+        "[4] Tasca feta (RS) - estat: completada "
+        "(data límit: 2026-12-01)"
+    )
+
+
+def test_filtrar_per_paraula_clau(tmp_path):
+    escriure_tasques(
+        tmp_path,
+        [
+            {
+                "id": 1,
+                "titol": "Pràctica 1 SDD",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": None,
+            },
+            {
+                "id": 2,
+                "titol": "Examen parcial SO",
+                "assignatura": "SO",
+                "estat": "pendent",
+                "data_limit": "2026-12-14",
+            },
+            {
+                "id": 3,
+                "titol": "Pràctica 2 SDD",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": "2026-12-25",
+            },
+        ],
+    )
+    sortida = executar(
+        tmp_path,
+        "list",
+        "--keyword",
+        "pràctica",
+        entorn={"TASKS_APP_AVUI": "2026-12-10"},
+    )
+    assert sortida == (
+        "[1] Pràctica 1 SDD (RS) - estat: pendent\n"
+        "[3] Pràctica 2 SDD (RS) - estat: pendent "
+        "(data límit: 2026-12-25)"
+    )
+
+
+def test_filtrar_combinat(tmp_path):
+    escriure_tasques(
+        tmp_path,
+        [
+            {
+                "id": 1,
+                "titol": "Pràctica 1 SDD",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": None,
+            },
+            {
+                "id": 2,
+                "titol": "Pràctica 1 SO",
+                "assignatura": "SO",
+                "estat": "pendent",
+                "data_limit": None,
+            },
+        ],
+    )
+    sortida = executar(
+        tmp_path,
+        "list",
+        "--subject",
+        "RS",
+        "--keyword",
+        "Pràctica",
+    )
+    assert sortida == "[1] Pràctica 1 SDD (RS) - estat: pendent"
+
+
+def test_filtres_sense_coincidencies(tmp_path):
+    escriure_tasques(
+        tmp_path,
+        [
+            {
+                "id": 1,
+                "titol": "Pràctica 1",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": None,
+            }
+        ],
+    )
+    sortida = executar(tmp_path, "list", "--subject", "BD")
+    assert sortida == (
+        "No s'han trobat tasques amb els criteris indicats."
+    )
