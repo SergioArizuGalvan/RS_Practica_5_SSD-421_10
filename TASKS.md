@@ -20,7 +20,7 @@ Objectiu: Tenir una versió CLI funcional per afegir i consultar tasques en JSON
 
 \- \[x] Tasca 1.5: Validar execució amb OpenCode i verificar que tots els tests passen (`python3 -m pytest test`).
 
-- [ ] Tasca 1.6: Actualitzar `src/tasks_app.py` per validar que el títol i l'assignatura no estiguin buits i mostrar els missatges d'error corresponents (RF-03).
+- [x] Tasca 1.6: Actualitzar `src/tasks_app.py` per validar que el títol i l'assignatura no estiguin buits i mostrar els missatges d'error corresponents (RF-03).
 
 - [ ] Tasca 1.7: Actualitzar `test/test_tasks_app.py` per cobrir els escenaris GS-04, GS-05, GS-06 i GS-07 i validar tota la bateria amb `python3 -m pytest test` (RF-03).
 

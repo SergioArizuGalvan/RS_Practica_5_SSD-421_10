@@ -27,6 +27,12 @@ def desar_tasques(tasques):
 
 def afegir_tasca(titol, assignatura):
     tasques = carregar_tasques()
+    if not titol and not assignatura:
+        raise ValueError("El títol i l'assignatura són obligatoris.")
+    if not titol:
+        raise ValueError("El títol és obligatori.")
+    if not assignatura:
+        raise ValueError("L'assignatura és obligatòria.")
     nou_id = max((tasca["id"] for tasca in tasques), default=0) + 1
     tasca = Task(nou_id, titol, assignatura)
     tasques.append(tasca.to_dict())
@@ -55,8 +61,12 @@ def main():
     args = parser.parse_args()
 
     if args.ordre == "add":
-        tasca = afegir_tasca(args.title, args.subject)
-        print(f"Tasca [ID: {tasca.id}] creada amb èxit")
+        try:
+            tasca = afegir_tasca(args.title, args.subject)
+        except ValueError as error:
+            print(f"Error: {error}")
+        else:
+            print(f"Tasca [ID: {tasca.id}] creada amb èxit")
     else:
         tasques = llistar_tasques()
         if not tasques:
