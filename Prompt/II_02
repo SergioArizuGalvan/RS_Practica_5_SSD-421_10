@@ -1,0 +1,1 @@
+Revisa SPECIFICATIONS.md i TASKS.md. Executa ÚNICAMENT la primera tasca pendent ([]) de TASKS.md (Tasca 2.2) per actualitzar el comandament add a src/tasks_app.py amb l'opció --due YYYY-MM-DD i validació de format de data. Marca la tasca com a [x] i atura't a demanar la meva confirmació.
