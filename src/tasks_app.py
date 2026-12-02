@@ -199,6 +199,11 @@ def main():
         default=None,
         help="Filtra les tasques per assignatura",
     )
+    llistar.add_argument(
+        "--keyword",
+        default=None,
+        help="Filtra les tasques per paraula clau al títol",
+    )
 
     args = parser.parse_args()
 
@@ -234,10 +239,16 @@ def main():
                 for tasca in tasques
                 if tasca.assignatura.lower() == args.subject.lower()
             ]
+        if args.keyword:
+            tasques = [
+                tasca
+                for tasca in tasques
+                if args.keyword.lower() in tasca.titol.lower()
+            ]
         if args.summary:
             mostrar_resum(tasques, avui)
         elif not tasques:
-            if args.subject:
+            if args.subject or args.keyword:
                 print(
                     "No s'han trobat tasques amb els criteris indicats."
                 )
