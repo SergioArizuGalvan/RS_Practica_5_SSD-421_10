@@ -26,7 +26,7 @@ Objectiu: Tenir una versió CLI funcional per afegir i consultar tasques en JSON
 
 
 
-## Increment 2: Dates Límit, Edició i Avisos d'Urgència
+\## Increment 2: Dates Límit, Edició i Avisos d'Urgència
 Objectiu: Ampliar el model de dades amb `data_limit`, permetre editar i completar tasques per ID i mostrar etiquetes `[CADUCADA]` i `[URGENT]` al llistat.
 
 \### Tasques d'Execució:
@@ -36,3 +36,14 @@ Objectiu: Ampliar el model de dades amb `data_limit`, permetre editar i completa
 \- \[x] Tasca 2.4: Implementar el comandament `complete --id <ID>` a `src/tasks_app.py` per canviar l'estat de la tasca a `completada` amb validació d'ID. (Requisits RF-08 i RF-09)
 \- \[x] Tasca 2.5: Actualitzar el comandament `list` a `src/tasks_app.py` per mostrar la data límit (si existeix) i afegir les etiquetes `[CADUCADA]` i `[URGENT]` a les tasques pendents segons la data actual. (Requisits RF-04 (Ampliat), RF-10 i RF-11)
 \- \[x] Tasca 2.6: Afegir els tests d'integració per als escenaris GS-08 a GS-14 a `test/test_tasks_app.py` (incloent-hi control de la data actual per provar `[CADUCADA]` i `[URGENT]`) i validar tota la bateria amb `python3 -m pytest test`. (Requisits RF-04 (Ampliat) a RF-11)
+
+
+
+\## Increment 3: Modes de Llistat Avançats (Resum i Filtratge)
+Objectiu: Ampliar el comandament `list` amb modes de resum estadístic (`--summary`) i filtratge per assignatura (`--subject`) i paraula clau al títol (`--keyword`).
+
+### Tasques d'Execució:
+\- \[ ] Tasca 3.1: Implementar la funció de càlcul d'estadístiques i l'opció `list --summary` a `src/tasks_app.py` per mostrar el recompte total, pendents, completades, caducades i urgents (incloent-hi registre buit). (Requisits RF-04 (Ampliat v3) i RF-12)
+\- \[ ] Tasca 3.2: Afegir l'opció `list --subject <assignatura>` a `src/tasks_app.py` per filtrar tasques per assignatura (sense distingir majúscules ni minúscules). (Requisits RF-04 (Ampliat v3) i RF-13)
+\- \[ ] Tasca 3.3: Afegir l'opció `list --keyword <paraula>` a `src/tasks_app.py` per filtrar tasques per paraula clau al títol (sense distingir majúscules ni minúscules), permetent combinar-la amb `--subject` i mostrant `No s'han trobat tasques amb els criteris indicats.` si no hi ha coincidències. (Requisits RF-04 (Ampliat v3), RF-14 i RF-15)
+\- \[ ] Tasca 3.4: Afegir els tests d'integració per als escenaris GS-15 a GS-20 a `test/test_tasks_app.py` i validar tota la bateria de proves amb `python3 -m pytest test`. (Requisits RF-04 (Ampliat v3) i RF-12 a RF-15)

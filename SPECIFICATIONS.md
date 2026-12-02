@@ -1,4 +1,4 @@
-# SPECIFICATIONS.md — Sistema Tasks_app (v2.0)
+# SPECIFICATIONS.md — Sistema Tasks_app (v3.0)
 
 ## 1. Visió General
 Tasks_app és una eina CLI lleugera per ajudar als estudiants a gestionar les seves tasques acadèmiques diàries.
@@ -13,6 +13,11 @@ Tasks_app és una eina CLI lleugera per ajudar als estudiants a gestionar les se
 - US-04: Com a estudiant, vull modificar els atributs d'una tasca existent per corregir errors en el títol, l'assignatura o la data límit.
 - US-05: Com a estudiant, vull marcar una tasca com a completada per portar el seguiment del treball fet.
 - US-06: Com a estudiant, vull veure etiquetes d'avís ([CADUCADA] o [URGENT]) al llistat de tasques pendents per prioritzar les entregues properes.
+
+### Iteració 3 (Sprint 3)
+- US-07: Com a estudiant, vull consultar un resum estadístic de les meves tasques (totals, pendents, completades, caducades i urgents) per tenir una visió global de la meva càrrega acadèmica.
+- US-08: Com a estudiant, vull filtrar el llistat de tasques per assignatura per centrar-me en una matèria concreta.
+- US-09: Com a estudiant, vull cercar tasques per paraula clau al títol per localitzar ràpidament una entrega o examen.
 
 ## 3. Model de Dades (Mermaid)
 ### Iteració 1 (Sprint 1)
@@ -53,6 +58,13 @@ classDiagram
 - RF-09: El sistema `tasks_app` ha de proveir a l'estudiant la capacitat de marcar una tasca existent com a `completada` mitjançant el comandament `complete --id <ID>`.
 - RF-10: Tan aviat com l'estudiant executa el comandament `list` i una tasca en estat `pendent` té una data límit estrictament anterior a la data actual del sistema (`data_limit < avui`), el sistema `tasks_app` ha de mostrar a l'estudiant l'etiqueta `[CADUCADA]` al final de la línia de la tasca.
 - RF-11: Tan aviat com l'estudiant executa el comandament `list` i una tasca en estat `pendent` té una data límit igual o posterior a la data actual però inferior a 7 dies (`0 <= data_limit - avui < 7 dies`), el sistema `tasks_app` ha de mostrar a l'estudiant l'etiqueta `[URGENT]` al final de la línia de la tasca.
+
+### Iteració 3 (Sprint 3)
+- RF-04 (Ampliat v3): El sistema `tasks_app` ha de proveir a l'estudiant la capacitat de visualitzar totes les tasques registrades o un subconjunt filtrat mitjançant el comandament `list [--summary] [--subject <assignatura>] [--keyword <paraula>]`.
+- RF-12: El sistema `tasks_app` ha de proveir a l'estudiant la capacitat de visualitzar un resum estadístic amb el recompte de tasques totals, pendents, completades, caducades i urgents mitjançant l'opció `--summary` del comandament `list`.
+- RF-13: El sistema `tasks_app` ha de proveir a l'estudiant la capacitat de filtrar les tasques llistades per una assignatura concreta (comparació sense distingir majúscules ni minúscules) mitjançant l'opció `--subject <assignatura>` del comandament `list`.
+- RF-14: El sistema `tasks_app` ha de proveir a l'estudiant la capacitat de filtrar les tasques llistades segons una paraula clau continguda al títol (comparació sense distingir majúscules ni minúscules) mitjançant l'opció `--keyword <paraula>` del comandament `list`.
+- RF-15: Si no existeix cap tasca que compleixi els criteris de filtratge indicats a `--subject` o `--keyword`, el sistema `tasks_app` ha de mostrar a l'estudiant el missatge `No s'han trobat tasques amb els criteris indicats.`.
 
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
 ### Iteració 1 (Sprint 1)
@@ -157,3 +169,69 @@ classDiagram
     "[2] Examen proper (SO) - estat: pendent (data límit: 2026-12-14) [URGENT]"
     "[3] Projecte final (BD) - estat: pendent (data límit: 2026-12-25)"
     "[4] Tasca feta (RS) - estat: completada (data límit: 2026-12-01)"
+
+### Iteració 3 (Sprint 3)
+- GS-15: Visualització del resum estadístic de tasques (RF-12)
+  Atès que la data actual del sistema és `2026-12-10` i el fitxer `data/tasks.json` conté les següents tasques:
+    | id | títol          | assignatura | estat      | data_limit |
+    | 1  | Entrega antiga | RS          | pendent    | 2026-12-05 |
+    | 2  | Examen proper  | SO          | pendent    | 2026-12-14 |
+    | 3  | Projecte final | BD          | pendent    | 2026-12-25 |
+    | 4  | Tasca feta     | RS          | completada | 2026-12-01 |
+  quan l'estudiant executa `python3 src/tasks_app.py list --summary`
+  aleshores el sistema mostra per pantalla:
+    "Resum de tasques:"
+    "- Total: 4"
+    "- Pendents: 3"
+    "- Completades: 1"
+    "- Caducades: 1"
+    "- Urgents: 1"
+
+- GS-16: Resum estadístic quan el registre de tasques és buit (RF-12)
+  Atès que la base de dades JSON no conté encara tasques
+  quan l'estudiant executa `python3 src/tasks_app.py list --summary`
+  aleshores el sistema mostra per pantalla:
+    "Resum de tasques:"
+    "- Total: 0"
+    "- Pendents: 0"
+    "- Completades: 0"
+    "- Caducades: 0"
+    "- Urgents: 0"
+
+- GS-17: Filtratge de tasques per assignatura (RF-13)
+  Atès que la data actual del sistema és `2026-12-10` i el fitxer `data/tasks.json` conté les següents tasques:
+    | id | títol          | assignatura | estat      | data_limit |
+    | 1  | Entrega antiga | RS          | pendent    | 2026-12-05 |
+    | 2  | Examen proper  | SO          | pendent    | 2026-12-14 |
+    | 4  | Tasca feta     | RS          | completada | 2026-12-01 |
+  quan l'estudiant executa `python3 src/tasks_app.py list --subject rs`
+  aleshores el sistema mostra per pantalla únicament:
+    "[1] Entrega antiga (RS) - estat: pendent (data límit: 2026-12-05) [CADUCADA]"
+    "[4] Tasca feta (RS) - estat: completada (data límit: 2026-12-01)"
+
+- GS-18: Filtratge de tasques per paraula clau al títol (RF-14)
+  Atès que la data actual del sistema és `2026-12-10` i el fitxer `data/tasks.json` conté les següents tasques:
+    | id | títol             | assignatura | estat   | data_limit |
+    | 1  | Pràctica 1 SDD    | RS          | pendent | null       |
+    | 2  | Examen parcial SO | SO          | pendent | 2026-12-14 |
+    | 3  | Pràctica 2 SDD    | RS          | pendent | 2026-12-25 |
+  quan l'estudiant executa `python3 src/tasks_app.py list --keyword pràctica`
+  aleshores el sistema mostra per pantalla únicament:
+    "[1] Pràctica 1 SDD (RS) - estat: pendent"
+    "[3] Pràctica 2 SDD (RS) - estat: pendent (data límit: 2026-12-25)"
+
+- GS-19: Filtratge combinat per assignatura i paraula clau (RF-13, RF-14)
+  Atès que el fitxer `data/tasks.json` conté les següents tasques:
+    | id | títol          | assignatura | estat   | data_limit |
+    | 1  | Pràctica 1 SDD | RS          | pendent | null       |
+    | 2  | Pràctica 1 SO  | SO          | pendent | null       |
+  quan l'estudiant executa `python3 src/tasks_app.py list --subject RS --keyword Pràctica`
+  aleshores el sistema mostra per pantalla únicament:
+    "[1] Pràctica 1 SDD (RS) - estat: pendent"
+
+- GS-20: Missatge informatiu quan cap tasca coincideix amb els filtres (RF-15)
+  Atès que el fitxer `data/tasks.json` conté la tasca:
+    | id | títol      | assignatura | estat   | data_limit |
+    | 1  | Pràctica 1 | RS          | pendent | null       |
+  quan l'estudiant executa `python3 src/tasks_app.py list --subject BD`
+  aleshores el sistema mostra `No s'han trobat tasques amb els criteris indicats.`.
