@@ -1,0 +1,1 @@
+Revisa SPECIFICATIONS.md i TASKS.md. Executa ÚNICAMENT la primera tasca pendent ([]) de TASKS.md (Tasca 1.7) per afegir els tests dels escenaris GS-04, GS-05, GS-06 i GS-07 a test/test_tasks_app.py i executa `python3 -m pytest test` per verificar que tots els tests passen. Marca la tasca com a [x] i atura't a demanar la meva confirmació.
